@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Motorista PRO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0a0c10;
+    --panel: #111520;
+    --panel2: #161b28;
+    --border: #1e2a3a;
+    --accent: #00d4ff;
+    --accent2: #00ff88;
+    --warn: #ffaa00;
+    --danger: #ff4455;
+    --uber: #1db954;
+    --n99: #ff6600;
+    --text: #e8f0ff;
+    --muted: #5a7090;
+    --manha: #ffcc00;
+    --tarde: #ff8800;
+    --noite: #6644ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0d1117 0%, #111e2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,212,255,0.08);
+  }
+
+  .logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-shadow: 0 0 12px rgba(0,212,255,0.4);
+  }
+
+  .logo span { color: var(--accent2); }
+
+  .turno-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    border: 1px solid currentColor;
+    text-transform: uppercase;
+  }
+
+  .btn-menu {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── CARDS RESUMO ── */
+  .resumo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 12px 0;
+  }
+
+  .card-stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-stat::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--accent);
+  }
+
+  .card-stat.verde::before { background: var(--accent2); }
+  .card-stat.warn::before { background: var(--warn); }
+  .card-stat.danger::before { background: var(--danger); }
+
+  .card-stat label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .card-stat .valor {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-top: 2px;
+    line-height: 1;
+  }
+
+  .card-stat .valor.warn { color: var(--warn); }
+
+  /* ── META BAR ── */
+  .meta-section {
+    padding: 12px 12px 0;
+  }
+
+  .meta-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .meta-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .meta-header label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .meta-valor {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.4s ease;
+  }
+
+  .progress-fill.warn { background: linear-gradient(90deg, var(--warn), #ff6600); }
+  .progress-fill.completo { background: linear-gradient(90deg, var(--accent2), #00ffcc); }
+
+  /* ── TURNOS ── */
+  .turnos-section {
+    padding: 12px 12px 0;
+  }
+
+  .turnos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .turno-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .turno-card.ativo {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.08);
+    box-shadow: 0 0 12px rgba(0,212,255,0.15);
+  }
+
+  .turno-card .icon { font-size: 20px; }
+  .turno-card .nome {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    color: var(--muted);
+  }
+  .turno-card.ativo .nome { color: var(--accent); }
+  .turno-card .ganho-turno {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-top: 3px;
+  }
+  .turno-card .count-turno {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  /* ── FORM NOVA CORRIDA ── */
+  .form-section {
+    padding: 12px;
+  }
+
+  .form-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .form-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .platform-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .btn-platform {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .btn-platform.uber.ativo {
+    border-color: var(--uber);
+    background: rgba(29,185,84,0.12);
+    color: var(--uber);
+  }
+
+  .btn-platform.n99.ativo {
+    border-color: var(--n99);
+    background: rgba(255,102,0,0.12);
+    color: var(--n99);
+  }
+
+  .input-valor {
+    width: 100%;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    padding: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 10px;
+    -webkit-appearance: none;
+  }
+
+  .input-valor:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,212,255,0.1);
+  }
+
+  .input-valor::placeholder { color: var(--muted); font-size: 14px; }
+
+  .obs-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .input-obs {
+    flex: 1;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .input-obs:focus { border-color: var(--accent); }
+
+  .btn-add {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #000;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-add:active { transform: scale(0.98); opacity: 0.9; }
+
+  /* ── LISTA CORRIDAS ── */
+  .lista-section {
+    padding: 0 12px 12px;
+  }
+
+  .lista-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0 8px;
+  }
+
+  .lista-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .btn-limpar {
+    background: none;
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+
+  .corrida-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.25s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .corrida-plat {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .corrida-plat.uber { background: rgba(29,185,84,0.15); color: var(--uber); border: 1px solid rgba(29,185,84,0.3); }
+  .corrida-plat.n99 { background: rgba(255,102,0,0.15); color: var(--n99); border: 1px solid rgba(255,102,0,0.3); }
+
+  .corrida-info { flex: 1; }
+
+  .corrida-valor {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  .corrida-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .corrida-turno-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .btn-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 5px;
+    transition: color 0.2s;
+  }
+
+  .btn-del:active { color: var(--danger); }
+
+  /* ── PAINEL LATERAL ── */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    backdrop-filter: blur(3px);
+  }
+
+  .overlay.show { display: block; }
+
+  .sidenav {
+    position: fixed;
+    top: 0; right: -300px;
+    width: 280px;
+    height: 100vh;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    z-index: 300;
+    transition: right 0.3s ease;
+    overflow-y: auto;
+    padding: 20px 16px;
+  }
+
+  .sidenav.show { right: 0; }
+
+  .sidenav-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-section { margin-bottom: 20px; }
+
+  .nav-section-title {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 4px;
+    border: none;
+    background: none;
+    color: var(--text);
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: var(--panel2); }
+  .nav-item .icon { font-size: 18px; }
+
+  /* META CONFIG */
+  .meta-config {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .meta-config label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .meta-config input {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    padding: 8px 10px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .meta-config input:focus { border-color: var(--accent); }
+
+  .btn-salvar-meta {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    margin-top: 8px;
+  }
+
+  /* DESPESAS */
+  .despesa-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .despesa-row input {
+    flex: 1;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    padding: 8px 10px;
+    outline: none;
+    -webkit-appearance: none;
+    min-width: 0;
+  }
+
+  .despesa-row input:focus { border-color: var(--warn); }
+
+  .btn-add-desp {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--warn);
+    background: rgba(255,170,0,0.1);
+    color: var(--warn);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .desp-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    background: var(--panel);
+    border-radius: 7px;
+    margin-bottom: 5px;
+    font-size: 13px;
+  }
+
+  .desp-item .desp-nome { color: var(--text); }
+  .desp-item .desp-valor { color: var(--warn); font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700; }
+  .btn-del-desp { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--accent2);
+    color: #000;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 10px 20px;
+    border-radius: 99px;
+    z-index: 999;
+    letter-spacing: 1px;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.warn { background: var(--warn); }
+  .toast.danger { background: var(--danger); color: #fff; }
+
+  /* VAZIO */
+  .empty-state {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 36px; margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* LIQUIDO CARD FULL */
+  .card-full {
+    grid-column: span 2;
+  }
+
+  .turno-dot-manha { background: var(--manha); }
+  .turno-dot-tarde { background: var(--tarde); }
+  .turno-dot-noite { background: var(--noite); }
+
+  .section-divider {
+    padding: 10px 12px 0;
+  }
+
+  .divider-line {
+    border: none;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">MOTORISTA<span>PRO</span></div>
+  <div id="turnoBadge" class="turno-badge" style="color:var(--warn)">☀️ MANHÃ</div>
+  <button class="btn-menu" onclick="abrirMenu()">☰</button>
+</div>
+
+<!-- RESUMO -->
+<div class="resumo-grid">
+  <div class="card-stat verde">
+    <label>Ganho Hoje</label>
+    <div class="valor" id="ganhoHoje">R$ 0,00</div>
+  </div>
+  <div class="card-stat">
+    <label>Corridas</label>
+    <div class="valor" id="totalCorridas" style="color:var(--accent)">0</div>
+  </div>
+  <div class="card-stat warn">
+    <label>Despesas</label>
+    <div class="valor warn" id="totalDesp">R$ 0,00</div>
+  </div>
+  <div class="card-stat verde">
+    <label>Líquido</label>
+    <div class="valor" id="ganhoLiquido">R$ 0,00</div>
+  </div>
+</div>
+
+<!-- META -->
+<div class="meta-section">
+  <div class="meta-card">
+    <div class="meta-header">
+      <label>🎯 Meta do Dia</label>
+      <div class="meta-valor" id="metaTexto">R$ 0 / R$ 0</div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="metaBar" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TURNOS -->
+<div class="turnos-section">
+  <div class="turnos-grid">
+    <div class="turno-card" id="tc-manha" onclick="filtrarTurno('manha')">
+      <div class="icon">🌅</div>
+      <div class="nome">Manhã</div>
+      <div class="ganho-turno" id="gt-manha">R$ 0</div>
+      <div class="count-turno" id="ct-manha">0 corridas</div>
+    </div>
+    <div class="turno-card" id="tc-tarde" onclick="filtrarTurno('tarde')">
+      <div class="icon">☀️</div>
+      <div class="nome">Tarde</div>
+      <div class="ganho-turno" id="gt-tarde">R$ 0</div>
+      <div class="count-turno" id="ct-tarde">0 corridas</div>
+    </div>
+    <div class="turno-card" id="tc-noite" onclick="filtrarTurno('noite')">
+      <div class="icon">🌙</div>
+      <div class="nome">Noite</div>
+      <div class="ganho-turno" id="gt-noite">R$ 0</div>
+      <div class="count-turno" id="ct-noite">0 corridas</div>
+    </div>
+  </div>
+</div>
+
+<!-- FORM NOVA CORRIDA -->
+<div class="form-section">
+  <div class="form-card">
+    <div class="form-title">⚡ Nova Corrida</div>
+
+    <div class="platform-row">
+      <button class="btn-platform uber ativo" id="btnUber" onclick="selPlatform('uber')">UBER</button>
+      <button class="btn-platform n99" id="btn99" onclick="selPlatform('99')">99</button>
+    </div>
+
+    <input
+      type="tel"
+      class="input-valor"
+      id="inputValor"
+      placeholder="R$ 0,00"
+      inputmode="numeric"
+      oninput="mascaraValor(this)"
+      onkeydown="enterAdd(event)"
+    >
+
+    <div class="obs-row">
+      <input type="text" class="input-obs" id="inputObs" placeholder="Observação (opcional)" maxlength="40">
+    </div>
+
+    <button class="btn-add" onclick="addCorrida()">+ REGISTRAR</button>
+  </div>
+</div>
+
+<!-- LISTA -->
+<div class="lista-section">
+  <div class="lista-header">
+    <div class="lista-title" id="listaTitulo">📋 Todas as Corridas</div>
+    <button class="btn-limpar" onclick="confirmarLimpar()">Zerar Dia</button>
+  </div>
+  <div id="listaCorridas">
+    <div class="empty-state">
+      <div class="icon">🚗</div>
+      <p>Nenhuma corrida ainda.<br>Registre sua primeira!</p>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY + SIDENAV -->
+<div class="overlay" id="overlay" onclick="fecharMenu()"></div>
+
+<div class="sidenav" id="sidenav">
+  <div class="sidenav-title">⚙️ CONTROLES</div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">🎯 Meta Diária</div>
+    <div class="meta-config">
+      <label>Valor da Meta (R$)</label>
+      <input type="tel" id="inputMeta" placeholder="Ex: 200" inputmode="numeric" oninput="mascaraMetaInput(this)">
+      <button class="btn-salvar-meta" onclick="salvarMeta()">SALVAR META</button>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">💸 Despesas do Dia</div>
+    <div class="despesa-row">
+      <input type="text" id="inputDespNome" placeholder="Descrição" maxlength="20">
+      <input type="tel" id="inputDespValor" placeholder="R$" inputmode="numeric" style="max-width:80px" oninput="mascaraValor(this)">
+      <button class="btn-add-desp" onclick="addDespesa()">+</button>
+    </div>
+    <div id="listaDespesas"></div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">📊 Plataformas Hoje</div>
+    <div id="statsPlat" style="font-size:13px; color:var(--muted)">Nenhuma corrida ainda</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">🗓️ Histórico</div>
+    <button class="nav-item" onclick="exportarDia()">
+      <span class="icon">📤</span> Exportar resumo do dia
+    </button>
+    <button class="nav-item" onclick="zerarHistorico()">
+      <span class="icon">🗑️</span> Apagar histórico
+    </button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let corridas = [];
+let despesas = [];
+let meta = 0;
+let filtroTurno = null;
+let platformAtual = 'uber';
+
+// ── INIT ──
+function init() {
+  const d = new Date();
+  const hoje = d.toDateString();
+  const salvo = JSON.parse(localStorage.getItem('mpro_data') || '{}');
+
+  // Reset diário automático
+  if (salvo.data !== hoje) {
+    corridas = [];
+    despesas = [];
+  } else {
+    corridas = salvo.corridas || [];
+    despesas = salvo.despesas || [];
+  }
+
+  meta = parseFloat(localStorage.getItem('mpro_meta') || '0');
+
+  // Restaurar meta input
+  const inputMeta = document.getElementById('inputMeta');
+  if (meta > 0) inputMeta.value = formatMoeda(meta);
+
+  detectarTurno();
+  render();
+}
+
+// ── TURNO ATUAL ──
+function getTurnoAtual() {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return 'manha';
+  if (h >= 12 && h < 18) return 'tarde';
+  return 'noite';
+}
+
+function detectarTurno() {
+  const t = getTurnoAtual();
+  const badge = document.getElementById('turnoBadge');
+  const map = {
+    manha: { label: '🌅 MANHÃ', color: 'var(--manha)' },
+    tarde: { label: '☀️ TARDE', color: 'var(--tarde)' },
+    noite: { label: '🌙 NOITE', color: 'var(--noite)' },
+  };
+  badge.textContent = map[t].label;
+  badge.style.color = map[t].color;
+  badge.style.borderColor = map[t].color;
+}
+
+// ── PLATAFORMA ──
+function selPlatform(p) {
+  platformAtual = p;
+  document.getElementById('btnUber').classList.toggle('ativo', p === 'uber');
+  document.getElementById('btn99').classList.toggle('ativo', p === '99');
+}
+
+// ── MÁSCARA MOEDA ──
+function mascaraValor(el) {
+  let v = el.value.replace(/\D/g, '');
+  if (v.length === 0) { el.value = ''; return; }
+  v = (parseInt(v, 10) / 100).toFixed(2);
+  el.value = 'R$ ' + v.replace('.', ',');
+}
+
+function mascaraMetaInput(el) {
+  let v = el.value.replace(/\D/g, '');
+  if (!v) { el.value = ''; return; }
+  v = (parseInt(v, 10) / 100).toFixed(2);
+  el.value = 'R$ ' + v.replace('.', ',');
+}
+
+function parseMoeda(str) {
+  if (!str) return 0;
+  return parseFloat(str.replace(/[R$\s.]/g, '').replace(',', '.')) || 0;
+}
+
+function formatMoeda(val) {
+  return 'R$ ' + val.toFixed(2).replace('.', ',');
+}
+
+// ── ADD CORRIDA ──
+function addCorrida() {
+  const inputVal = document.getElementById('inputValor');
+  const obs = document.getElementById('inputObs').value.trim();
+  const valor = parseMoeda(inputVal.value);
+
+  if (valor <= 0) {
+    showToast('Informe o valor da corrida', 'warn');
+    inputVal.focus();
+    return;
+  }
+
+  const now = new Date();
+  const corrida = {
+    id: Date.now(),
+    valor,
+    platform: platformAtual,
+    turno: getTurnoAtual(),
+    obs,
+    hora: now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0'),
+  };
+
+  corridas.unshift(corrida);
+  salvar();
+  render();
+
+  inputVal.value = '';
+  document.getElementById('inputObs').value = '';
+  inputVal.focus();
+
+  playBeep();
+  showToast(`+${formatMoeda(valor)} registrado!`);
+}
+
+function enterAdd(e) {
+  if (e.key === 'Enter') addCorrida();
+}
+
+// ── DELETAR ──
+function deletarCorrida(id) {
+  corridas = corridas.filter(c => c.id !== id);
+  salvar();
+  render();
+  showToast('Corrida removida', 'warn');
+}
+
+// ── FILTRO TURNO ──
+function filtrarTurno(t) {
+  if (filtroTurno === t) {
+    filtroTurno = null;
+  } else {
+    filtroTurno = t;
+  }
+  render();
+}
+
+// ── DESPESAS ──
+function addDespesa() {
+  const nome = document.getElementById('inputDespNome').value.trim();
+  const valor = parseMoeda(document.getElementById('inputDespValor').value);
+  if (!nome || valor <= 0) { showToast('Preencha descrição e valor', 'warn'); return; }
+  despesas.push({ id: Date.now(), nome, valor });
+  document.getElementById('inputDespNome').value = '';
+  document.getElementById('inputDespValor').value = '';
+  salvar();
+  render();
+  showToast('Despesa adicionada', 'warn');
+}
+
+function deletarDespesa(id) {
+  despesas = despesas.filter(d => d.id !== id);
+  salvar();
+  render();
+}
+
+// ── META ──
+function salvarMeta() {
+  meta = parseMoeda(document.getElementById('inputMeta').value);
+  localStorage.setItem('mpro_meta', meta.toString());
+  render();
+  fecharMenu();
+  showToast('Meta salva!');
+}
+
+// ── RENDER ──
+function render() {
+  // Totais
+  const totalGanho = corridas.reduce((s, c) => s + c.valor, 0);
+  const totalDespesas = despesas.reduce((s, d) => s + d.valor, 0);
+  const liquido = totalGanho - totalDespesas;
+
+  document.getElementById('ganhoHoje').textContent = formatMoeda(totalGanho);
+  document.getElementById('totalCorridas').textContent = corridas.length;
+  document.getElementById('totalDesp').textContent = formatMoeda(totalDespesas);
+  document.getElementById('ganhoLiquido').textContent = formatMoeda(liquido);
+
+  // Meta
+  const pct = meta > 0 ? Math.min((liquido / meta) * 100, 100) : 0;
+  document.getElementById('metaTexto').textContent = `${formatMoeda(liquido)} / ${formatMoeda(meta)}`;
+  const bar = document.getElementById('metaBar');
+  bar.style.width = pct + '%';
+  bar.className = 'progress-fill' + (pct >= 100 ? ' completo' : pct > 60 ? '' : ' warn');
+
+  // Turnos stats
+  const turnos = ['manha', 'tarde', 'noite'];
+  turnos.forEach(t => {
+    const cTs = corridas.filter(c => c.turno === t);
+    const ganhoT = cTs.reduce((s, c) => s + c.valor, 0);
+    document.getElementById('gt-' + t).textContent = formatMoeda(ganhoT);
+    document.getElementById('ct-' + t).textContent = cTs.length + ' corridas';
+
+    const el = document.getElementById('tc-' + t);
+    el.classList.toggle('ativo', filtroTurno === t);
+  });
+
+  // Lista
+  const lista = document.getElementById('listaCorridas');
+  const filtradas = filtroTurno ? corridas.filter(c => c.turno === filtroTurno) : corridas;
+
+  const tituloMap = { manha: '🌅 Manhã', tarde: '☀️ Tarde', noite: '🌙 Noite' };
+  document.getElementById('listaTitulo').textContent =
+    filtroTurno ? `📋 ${tituloMap[filtroTurno]}` : '📋 Todas as Corridas';
+
+  if (filtradas.length === 0) {
+    lista.innerHTML = `<div class="empty-state"><div class="icon">🚗</div><p>Nenhuma corrida${filtroTurno ? ' neste turno' : ' ainda'}.<br>Registre sua primeira!</p></div>`;
+  } else {
+    const dotClass = { manha: 'turno-dot-manha', tarde: 'turno-dot-tarde', noite: 'turno-dot-noite' };
+    lista.innerHTML = filtradas.map(c => `
+      <div class="corrida-item">
+        <span class="corrida-plat ${c.platform === 'uber' ? 'uber' : 'n99'}">${c.platform === 'uber' ? 'UBER' : '99'}</span>
+        <div class="corrida-info">
+          <div class="corrida-valor">${formatMoeda(c.valor)}</div>
+          <div class="corrida-meta">${c.hora}${c.obs ? ' · ' + c.obs : ''}</div>
+        </div>
+        <div class="corrida-turno-dot ${dotClass[c.turno]}"></div>
+        <button class="btn-del" onclick="deletarCorrida(${c.id})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  // Despesas sidenav
+  const listaDespEl = document.getElementById('listaDespesas');
+  if (despesas.length === 0) {
+    listaDespEl.innerHTML = '<p style="font-size:12px;color:var(--muted)">Nenhuma despesa registrada</p>';
+  } else {
+    listaDespEl.innerHTML = despesas.map(d => `
+      <div class="desp-item">
+        <span class="desp-nome">${d.nome}</span>
+        <span class="desp-valor">${formatMoeda(d.valor)}</span>
+        <button class="btn-del-desp" onclick="deletarDespesa(${d.id})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  // Stats plataforma
+  const uberC = corridas.filter(c => c.platform === 'uber');
+  const n99C = corridas.filter(c => c.platform === '99');
+  const uberG = uberC.reduce((s,c) => s+c.valor, 0);
+  const n99G = n99C.reduce((s,c) => s+c.valor, 0);
+  const statsEl = document.getElementById('statsPlat');
+  if (corridas.length === 0) {
+    statsEl.textContent = 'Nenhuma corrida ainda';
+  } else {
+    statsEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)">
+        <span style="color:var(--uber);font-weight:700">UBER</span>
+        <span>${uberC.length} corridas · ${formatMoeda(uberG)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:5px 0">
+        <span style="color:var(--n99);font-weight:700">99</span>
+        <span>${n99C.length} corridas · ${formatMoeda(n99G)}</span>
+      </div>
+    `;
+  }
+}
+
+// ── SALVAR ──
+function salvar() {
+  const d = new Date().toDateString();
+  localStorage.setItem('mpro_data', JSON.stringify({ data: d, corridas, despesas }));
+}
+
+// ── LIMPAR ──
+function confirmarLimpar() {
+  if (corridas.length === 0 && despesas.length === 0) {
+    showToast('Nada para zerar', 'warn');
+    return;
+  }
+  if (confirm('Zerar todas as corridas e despesas de hoje?')) {
+    corridas = [];
+    despesas = [];
+    filtroTurno = null;
+    salvar();
+    render();
+    showToast('Dia zerado!', 'danger');
+  }
+}
+
+function zerarHistorico() {
+  if (confirm('Apagar todos os dados salvos?')) {
+    localStorage.removeItem('mpro_data');
+    localStorage.removeItem('mpro_meta');
+    corridas = [];
+    despesas = [];
+    meta = 0;
+    document.getElementById('inputMeta').value = '';
+    render();
+    fecharMenu();
+    showToast('Histórico apagado', 'danger');
+  }
+}
+
+// ── EXPORTAR ──
+function exportarDia() {
+  const totalGanho = corridas.reduce((s, c) => s + c.valor, 0);
+  const totalDespesas = despesas.reduce((s, d) => s + d.valor, 0);
+  const liquido = totalGanho - totalDespesas;
+  const hoje = new Date().toLocaleDateString('pt-BR');
+
+  const manha = corridas.filter(c => c.turno === 'manha');
+  const tarde = corridas.filter(c => c.turno === 'tarde');
+  const noite = corridas.filter(c => c.turno === 'noite');
+
+  let txt = `🚗 MOTORISTA PRO — ${hoje}\n`;
+  txt += `${'─'.repeat(30)}\n`;
+  txt += `💰 Ganho bruto: ${formatMoeda(totalGanho)}\n`;
+  txt += `💸 Despesas: ${formatMoeda(totalDespesas)}\n`;
+  txt += `✅ Líquido: ${formatMoeda(liquido)}\n`;
+  txt += `🎯 Meta: ${formatMoeda(meta)}\n\n`;
+  txt += `Corridas: ${corridas.length} total\n`;
+  txt += `  🌅 Manhã: ${manha.length} · ${formatMoeda(manha.reduce((s,c)=>s+c.valor,0))}\n`;
+  txt += `  ☀️ Tarde: ${tarde.length} · ${formatMoeda(tarde.reduce((s,c)=>s+c.valor,0))}\n`;
+  txt += `  🌙 Noite: ${noite.length} · ${formatMoeda(noite.reduce((s,c)=>s+c.valor,0))}\n`;
+
+  if (navigator.share) {
+    navigator.share({ title: 'Motorista PRO', text: txt });
+  } else {
+    navigator.clipboard?.writeText(txt).then(() => showToast('Copiado!'));
+  }
+  fecharMenu();
+}
+
+// ── MENU ──
+function abrirMenu() {
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('sidenav').classList.add('show');
+}
+
+function fecharMenu() {
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('sidenav').classList.remove('show');
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg, tipo = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (tipo ? ' ' + tipo : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = 'toast', 2200);
+}
+
+// ── BEEP ──
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(1100, ctx.currentTime + 0.08);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.2);
+  } catch(e) {}
+}
+
+// ── START ──
+init();
+</script>
+</body>
+</html>
